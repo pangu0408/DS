@@ -1,0 +1,2612 @@
+<!doctype html>
+<html lang="ko" data-astryx-theme="neutral" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 체육 랩 — 우리 반 경기 데이터로 배우는 스포츠 데이터 사이언스</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <style>
+      /* =========================================================
+         Astryx Design System Tokens (meta/astryx v0.7.17)
+         Themes: neutral | butter | matcha × light | dark
+         ========================================================= */
+      :root {
+        --font-family-heading: "Figtree", "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+        --font-family-body: "Pretendard Variable", "Pretendard", "Figtree", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+        --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+        --spacing-1: 4px;
+        --spacing-2: 8px;
+        --spacing-3: 12px;
+        --spacing-4: 16px;
+        --spacing-5: 20px;
+        --spacing-6: 24px;
+        --spacing-8: 32px;
+        --spacing-10: 40px;
+
+        --radius-inner: 6px;
+        --radius-element: 10px;
+        --radius-container: 12px;
+        --radius-page: 24px;
+        --radius-full: 9999px;
+
+        --shadow-low: 0 2px 4px rgba(0, 0, 0, 0.05), 0 4px 8px rgba(0, 0, 0, 0.06);
+        --shadow-med: 0 4px 8px rgba(0, 0, 0, 0.06), 0 8px 20px rgba(0, 0, 0, 0.08);
+        --shadow-high: 0 8px 16px rgba(0, 0, 0, 0.08), 0 16px 32px rgba(0, 0, 0, 0.12);
+
+        --transition-fast: 160ms cubic-bezier(0.2, 0, 0, 1);
+        --transition-base: 240ms cubic-bezier(0.2, 0, 0, 1);
+      }
+
+      /* ---------- NEUTRAL LIGHT ---------- */
+      [data-astryx-theme="neutral"][data-theme="light"] {
+        --color-background-body: #f1f1f1;
+        --color-background-surface: #ffffff;
+        --color-background-card: #ffffff;
+        --color-background-muted: #e8e8e8;
+        --color-accent: #1b1b1b;
+        --color-on-accent: #ffffff;
+        --color-accent-muted: #e2e2e2;
+        --color-text-primary: #000000;
+        --color-text-secondary: #474747;
+        --color-border: rgba(0, 0, 0, 0.08);
+        --color-border-emphasized: #d4d4d4;
+        --color-info: #0074e2;
+        --color-info-muted: #dcebff;
+        --color-text-info: #005bb8;
+        --color-success: #198100;
+        --color-success-muted: #d8efd7;
+        --color-text-success: #16651a;
+        --color-warning: #d99b00;
+        --color-warning-muted: #fae8b4;
+        --color-text-warning: #755800;
+        --color-error: #c9303a;
+        --color-error-muted: #ffd8d4;
+        --color-text-error: #9c1b22;
+        --color-purple-muted: #f3dcff;
+        --color-text-purple: #5c0e6c;
+        --color-court-bg: #faf6ee;
+        --color-court-line: #8f8472;
+        --radius-inner: 6px;
+        --radius-element: 10px;
+        --radius-container: 12px;
+        --radius-page: 24px;
+      }
+
+      /* ---------- NEUTRAL DARK ---------- */
+      [data-astryx-theme="neutral"][data-theme="dark"] {
+        --color-background-body: #1b1b1b;
+        --color-background-surface: #262626;
+        --color-background-card: #222222;
+        --color-background-muted: #303030;
+        --color-accent: #f1f1f1;
+        --color-on-accent: #1b1b1b;
+        --color-accent-muted: #3d3d3d;
+        --color-text-primary: #ffffff;
+        --color-text-secondary: #a8a8a8;
+        --color-border: rgba(255, 255, 255, 0.12);
+        --color-border-emphasized: #525252;
+        --color-info: #6d9cfe;
+        --color-info-muted: rgba(136, 188, 255, 0.2);
+        --color-text-info: #a1caff;
+        --color-success: #64af4c;
+        --color-success-muted: rgba(144, 202, 144, 0.2);
+        --color-text-success: #90ca90;
+        --color-warning: #ffce2f;
+        --color-warning-muted: rgba(226, 182, 35, 0.22);
+        --color-text-warning: #eec448;
+        --color-error: #ff705d;
+        --color-error-muted: rgba(255, 152, 144, 0.22);
+        --color-text-error: #ffaea7;
+        --color-purple-muted: rgba(216, 133, 235, 0.2);
+        --color-text-purple: #eaacf8;
+        --color-court-bg: #2a2722;
+        --color-court-line: #787064;
+        --shadow-low: 0 2px 4px rgba(0, 0, 0, 0.28), 0 4px 10px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+        --shadow-med: 0 4px 10px rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+        --radius-inner: 6px;
+        --radius-element: 10px;
+        --radius-container: 12px;
+        --radius-page: 24px;
+      }
+
+      /* ---------- BUTTER LIGHT ---------- */
+      [data-astryx-theme="butter"][data-theme="light"] {
+        --color-background-body: #fdfbe4;
+        --color-background-surface: #ffffff;
+        --color-background-card: #ffffff;
+        --color-background-muted: #f3f2e2;
+        --color-accent: #225bff;
+        --color-on-accent: #ffffff;
+        --color-accent-muted: #dbe1ff;
+        --color-text-primary: #1d1c11;
+        --color-text-secondary: #605f52;
+        --color-border: #e5e3d4;
+        --color-border-emphasized: #c7c4b2;
+        --color-info: #225bff;
+        --color-info-muted: #dbe1ff;
+        --color-text-info: #1a46cc;
+        --color-success: #167a1c;
+        --color-success-muted: #caeec8;
+        --color-text-success: #004a05;
+        --color-warning: #9a8500;
+        --color-warning-muted: #f4e89b;
+        --color-text-warning: #443c00;
+        --color-error: #b32600;
+        --color-error-muted: #ffd9cf;
+        --color-text-error: #6f1400;
+        --color-purple-muted: #f2daff;
+        --color-text-purple: #52237b;
+        --color-court-bg: #fffdf0;
+        --color-court-line: #9a8f6a;
+        --radius-inner: 6px;
+        --radius-element: 8px;
+        --radius-container: 12px;
+        --radius-page: 24px;
+      }
+
+      /* ---------- BUTTER DARK ---------- */
+      [data-astryx-theme="butter"][data-theme="dark"] {
+        --color-background-body: #261a13;
+        --color-background-surface: #2e2117;
+        --color-background-card: #36271c;
+        --color-background-muted: #423023;
+        --color-accent: #fdee8c;
+        --color-on-accent: #1d1c11;
+        --color-accent-muted: rgba(253, 238, 140, 0.22);
+        --color-text-primary: #f3f2e2;
+        --color-text-secondary: #b8b6a6;
+        --color-border: rgba(243, 242, 226, 0.14);
+        --color-border-emphasized: #7a7363;
+        --color-info: #81a9ff;
+        --color-info-muted: rgba(129, 169, 255, 0.2);
+        --color-text-info: #b4cdff;
+        --color-success: #83bc82;
+        --color-success-muted: rgba(131, 188, 130, 0.22);
+        --color-text-success: #a8d4a6;
+        --color-warning: #e5d259;
+        --color-warning-muted: rgba(205, 190, 89, 0.22);
+        --color-text-warning: #eedf75;
+        --color-error: #ff9c85;
+        --color-error-muted: rgba(255, 156, 133, 0.22);
+        --color-text-error: #ffc5b5;
+        --color-purple-muted: rgba(221, 185, 246, 0.2);
+        --color-text-purple: #e6c8fa;
+        --color-court-bg: #2c2017;
+        --color-court-line: #8c7b67;
+        --shadow-low: 0 2px 4px rgba(0, 0, 0, 0.3), 0 4px 10px rgba(0, 0, 0, 0.4);
+        --shadow-med: 0 4px 10px rgba(0, 0, 0, 0.38), 0 10px 24px rgba(0, 0, 0, 0.48);
+        --radius-inner: 6px;
+        --radius-element: 8px;
+        --radius-container: 12px;
+        --radius-page: 24px;
+      }
+
+      /* ---------- MATCHA LIGHT ---------- */
+      [data-astryx-theme="matcha"][data-theme="light"] {
+        --color-background-body: #f0f0e0;
+        --color-background-surface: #ffffff;
+        --color-background-card: #ffffff;
+        --color-background-muted: #e5e8d6;
+        --color-accent: #3e481d;
+        --color-on-accent: #ffffff;
+        --color-accent-muted: rgba(62, 72, 29, 0.12);
+        --color-text-primary: #2d3514;
+        --color-text-secondary: #5a6b2a;
+        --color-border: #dce3ce;
+        --color-border-emphasized: #b7c29e;
+        --color-info: #3a5e8c;
+        --color-info-muted: #dce6f2;
+        --color-text-info: #2e4a6e;
+        --color-success: #4d9900;
+        --color-success-muted: #e0f0cf;
+        --color-text-success: #346a00;
+        --color-warning: #b38f00;
+        --color-warning-muted: #f7ecc2;
+        --color-text-warning: #755b00;
+        --color-error: #cc2222;
+        --color-error-muted: #fad8d8;
+        --color-text-error: #990000;
+        --color-purple-muted: #e8dff2;
+        --color-text-purple: #553a70;
+        --color-court-bg: #f8faef;
+        --color-court-line: #7a8a5c;
+        --shadow-low: 0 2px 4px rgba(62, 72, 29, 0.05), 0 4px 8px rgba(62, 72, 29, 0.08);
+        --shadow-med: 0 4px 8px rgba(62, 72, 29, 0.07), 0 8px 20px rgba(62, 72, 29, 0.11);
+        --radius-inner: 6px;
+        --radius-element: 12px;
+        --radius-container: 18px;
+        --radius-page: 28px;
+      }
+
+      /* ---------- MATCHA DARK ---------- */
+      [data-astryx-theme="matcha"][data-theme="dark"] {
+        --color-background-body: #12140e;
+        --color-background-surface: #1a1c14;
+        --color-background-card: #1f2218;
+        --color-background-muted: #282c1f;
+        --color-accent: #c0cba9;
+        --color-on-accent: #12140e;
+        --color-accent-muted: rgba(192, 203, 169, 0.18);
+        --color-text-primary: #e4ebd5;
+        --color-text-secondary: #a8bf6a;
+        --color-border: rgba(192, 203, 169, 0.16);
+        --color-border-emphasized: #5a6440;
+        --color-info: #8dbce0;
+        --color-info-muted: rgba(141, 188, 224, 0.2);
+        --color-text-info: #a7c9e3;
+        --color-success: #6dbf2a;
+        --color-success-muted: rgba(109, 191, 42, 0.22);
+        --color-text-success: #8ee04b;
+        --color-warning: #f6d066;
+        --color-warning-muted: rgba(246, 208, 102, 0.22);
+        --color-text-warning: #ffe08b;
+        --color-error: #ff6b6b;
+        --color-error-muted: rgba(255, 107, 107, 0.22);
+        --color-text-error: #ff9c9c;
+        --color-purple-muted: rgba(176, 142, 212, 0.22);
+        --color-text-purple: #d0b4ee;
+        --color-court-bg: #1c2015;
+        --color-court-line: #68754e;
+        --shadow-low: 0 2px 4px rgba(0, 0, 0, 0.32), 0 4px 10px rgba(0, 0, 0, 0.42);
+        --shadow-med: 0 4px 10px rgba(0, 0, 0, 0.4), 0 10px 24px rgba(0, 0, 0, 0.5);
+        --radius-inner: 6px;
+        --radius-element: 12px;
+        --radius-container: 18px;
+        --radius-page: 28px;
+      }
+
+      /* =========================================================
+         Base Reset & Layout
+         ========================================================= */
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 84px;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font-family-body);
+        background-color: var(--color-background-body);
+        color: var(--color-text-primary);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        transition: background-color var(--transition-base), color var(--transition-base);
+      }
+
+      h1, h2, h3, h4 {
+        font-family: var(--font-family-heading);
+        margin: 0;
+        color: var(--color-text-primary);
+        letter-spacing: -0.02em;
+      }
+
+      p {
+        margin: 0;
+        color: var(--color-text-secondary);
+      }
+
+      button {
+        font-family: inherit;
+        cursor: pointer;
+      }
+
+      /* =========================================================
+         Astryx Component Primitives
+         ========================================================= */
+      .ax-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: color-mix(in srgb, var(--color-background-surface) 88%, transparent);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--color-border);
+        transition: background-color var(--transition-base), border-color var(--transition-base);
+      }
+
+      .ax-topbar-inner {
+        max-width: 1140px;
+        margin: 0 auto;
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .ax-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--color-text-primary);
+        font-weight: 800;
+        font-size: 16px;
+        font-family: var(--font-family-heading);
+      }
+
+      .ax-brand-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: var(--radius-element);
+        background: var(--color-accent);
+        color: var(--color-on-accent);
+        display: grid;
+        place-items: center;
+        font-size: 15px;
+        font-weight: 800;
+      }
+
+      .ax-nav {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+
+      .ax-nav a {
+        text-decoration: none;
+        color: var(--color-text-secondary);
+        font-size: 13px;
+        font-weight: 600;
+        padding: 6px 10px;
+        border-radius: var(--radius-element);
+        transition: background-color var(--transition-fast), color var(--transition-fast);
+      }
+
+      .ax-nav a:hover {
+        background: var(--color-background-muted);
+        color: var(--color-text-primary);
+      }
+
+      .ax-topbar-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .ax-segmented {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px;
+        background: var(--color-background-muted);
+        border-radius: var(--radius-element);
+        border: 1px solid var(--color-border);
+        gap: 2px;
+      }
+
+      .ax-segmented button {
+        border: none;
+        background: transparent;
+        color: var(--color-text-secondary);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: calc(var(--radius-element) - 2px);
+        transition: all var(--transition-fast);
+        white-space: nowrap;
+      }
+
+      .ax-segmented button:hover {
+        color: var(--color-text-primary);
+      }
+
+      .ax-segmented button.is-active {
+        background: var(--color-background-surface);
+        color: var(--color-text-primary);
+        box-shadow: var(--shadow-low);
+      }
+
+      .ax-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: 1px solid transparent;
+        border-radius: var(--radius-element);
+        font-size: 13px;
+        font-weight: 600;
+        padding: 8px 14px;
+        transition: all var(--transition-fast);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .ax-btn-primary {
+        background: var(--color-accent);
+        color: var(--color-on-accent);
+      }
+
+      .ax-btn-primary:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+      }
+
+      .ax-btn-secondary {
+        background: var(--color-background-surface);
+        color: var(--color-text-primary);
+        border-color: var(--color-border-emphasized);
+      }
+
+      .ax-btn-secondary:hover {
+        background: var(--color-background-muted);
+      }
+
+      .ax-btn-ghost {
+        background: transparent;
+        color: var(--color-text-secondary);
+      }
+
+      .ax-btn-ghost:hover {
+        background: var(--color-background-muted);
+        color: var(--color-text-primary);
+      }
+
+      .ax-btn-sm {
+        font-size: 12px;
+        padding: 6px 10px;
+      }
+
+      .ax-btn-icon {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border-radius: var(--radius-element);
+        border: 1px solid var(--color-border-emphasized);
+        background: var(--color-background-surface);
+        color: var(--color-text-primary);
+        font-size: 15px;
+      }
+
+      .ax-btn-icon:hover {
+        background: var(--color-background-muted);
+      }
+
+      .ax-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: var(--radius-full);
+        line-height: 1.4;
+      }
+
+      .ax-badge-neutral {
+        background: var(--color-background-muted);
+        color: var(--color-text-secondary);
+      }
+
+      .ax-badge-info {
+        background: var(--color-info-muted);
+        color: var(--color-text-info);
+      }
+
+      .ax-badge-success {
+        background: var(--color-success-muted);
+        color: var(--color-text-success);
+      }
+
+      .ax-badge-warning {
+        background: var(--color-warning-muted);
+        color: var(--color-text-warning);
+      }
+
+      .ax-badge-error {
+        background: var(--color-error-muted);
+        color: var(--color-text-error);
+      }
+
+      .ax-badge-purple {
+        background: var(--color-purple-muted);
+        color: var(--color-text-purple);
+      }
+
+      .ax-card {
+        background: var(--color-background-card);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-container);
+        box-shadow: var(--shadow-low);
+        padding: 20px;
+        transition: background-color var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-fast);
+      }
+
+      .ax-surface {
+        background: var(--color-background-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-page);
+        box-shadow: var(--shadow-low);
+        padding: 28px;
+      }
+
+      .ax-callout {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: var(--radius-element);
+        border: 1px solid var(--color-border);
+        background: var(--color-background-muted);
+      }
+
+      .ax-callout-info {
+        background: var(--color-info-muted);
+        border-color: color-mix(in srgb, var(--color-info) 30%, transparent);
+        color: var(--color-text-info);
+      }
+
+      .ax-callout-success {
+        background: var(--color-success-muted);
+        border-color: color-mix(in srgb, var(--color-success) 30%, transparent);
+        color: var(--color-text-success);
+      }
+
+      .ax-callout-warning {
+        background: var(--color-warning-muted);
+        border-color: color-mix(in srgb, var(--color-warning) 35%, transparent);
+        color: var(--color-text-warning);
+      }
+
+      .ax-callout-icon {
+        font-size: 18px;
+        line-height: 1.3;
+        flex-shrink: 0;
+      }
+
+      .ax-callout-body {
+        font-size: 14px;
+        line-height: 1.55;
+        color: inherit;
+      }
+
+      .ax-callout-body strong {
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .ax-progress-track {
+        width: 100%;
+        height: 10px;
+        background: var(--color-background-muted);
+        border-radius: var(--radius-full);
+        overflow: hidden;
+      }
+
+      .ax-progress-fill {
+        height: 100%;
+        background: var(--color-accent);
+        border-radius: var(--radius-full);
+        transition: width 320ms cubic-bezier(0.2, 0, 0, 1);
+      }
+
+      /* =========================================================
+         Page Layout & Sections
+         ========================================================= */
+      .page-wrap {
+        max-width: 1140px;
+        margin: 0 auto;
+        padding: 28px 20px 72px;
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+      }
+
+      .section-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+
+      .section-title-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .section-title-group h2 {
+        font-size: 24px;
+        font-weight: 800;
+      }
+
+      .section-title-group p {
+        font-size: 15px;
+      }
+
+      /* Hero */
+      .hero-top {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .hero-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .hero-title {
+        font-size: clamp(26px, 4vw, 38px);
+        font-weight: 800;
+        line-height: 1.22;
+      }
+
+      .hero-desc {
+        font-size: 16px;
+        max-width: 720px;
+        line-height: 1.65;
+      }
+
+      .hero-pillars {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-top: 22px;
+      }
+
+      .pillar-card {
+        background: var(--color-background-body);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-container);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .pillar-num {
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--color-text-info);
+      }
+
+      .pillar-card h3 {
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .pillar-card p {
+        font-size: 13px;
+      }
+
+      .mission-bar-wrap {
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px solid var(--color-border);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .mission-bar-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .mission-pills {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      /* Step 1: Quiz */
+      .quiz-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+
+      .player-choice {
+        text-align: left;
+        background: var(--color-background-card);
+        border: 2px solid var(--color-border-emphasized);
+        border-radius: var(--radius-container);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        transition: all var(--transition-fast);
+        width: 100%;
+      }
+
+      .player-choice:hover {
+        border-color: var(--color-accent);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-med);
+      }
+
+      .player-choice.is-selected {
+        border-color: var(--color-accent);
+        box-shadow: 0 0 0 3px var(--color-accent-muted);
+      }
+
+      .player-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .player-id {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .player-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: var(--radius-full);
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+        font-weight: 800;
+        background: var(--color-background-muted);
+      }
+
+      .player-stats-mini {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .mini-stat {
+        background: var(--color-background-body);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-inner);
+        padding: 8px 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+      }
+
+      .mini-stat span {
+        color: var(--color-text-secondary);
+      }
+
+      .mini-stat strong {
+        color: var(--color-text-primary);
+      }
+
+      .quiz-result {
+        margin-top: 20px;
+        display: none;
+        flex-direction: column;
+        gap: 16px;
+        animation: fadeSlide 260ms ease-out;
+      }
+
+      .quiz-result.is-visible {
+        display: flex;
+      }
+
+      @keyframes fadeSlide {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .compare-bars {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .bar-row {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .bar-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .bar-track {
+        height: 12px;
+        border-radius: var(--radius-full);
+        background: var(--color-background-muted);
+        overflow: hidden;
+      }
+
+      .bar-fill {
+        height: 100%;
+        border-radius: var(--radius-full);
+        transition: width 400ms cubic-bezier(0.2, 0, 0, 1);
+      }
+
+      .formula-box {
+        display: none;
+        padding: 16px;
+        border-radius: var(--radius-element);
+        background: var(--color-background-body);
+        border: 1px solid var(--color-border);
+        font-size: 13px;
+      }
+
+      .formula-box.is-open {
+        display: block;
+      }
+
+      .formula-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 13px;
+      }
+
+      .formula-table th, .formula-table td {
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--color-border);
+        text-align: left;
+      }
+
+      .formula-table th {
+        color: var(--color-text-secondary);
+        font-weight: 700;
+      }
+
+      /* Step 2: Court Shot Chart */
+      .two-col {
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+
+      .court-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+
+      .court-frame {
+        position: relative;
+        border-radius: var(--radius-container);
+        border: 1px solid var(--color-border-emphasized);
+        background: var(--color-court-bg);
+        overflow: hidden;
+        user-select: none;
+      }
+
+      .court-svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        cursor: crosshair;
+      }
+
+      .court-legend {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+        font-size: 12px;
+        color: var(--color-text-secondary);
+      }
+
+      .legend-items {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .legend-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 4px;
+        vertical-align: middle;
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .ax-kpi {
+        background: var(--color-background-body);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-element);
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .ax-kpi-label {
+        font-size: 12px;
+        color: var(--color-text-secondary);
+        font-weight: 600;
+      }
+
+      .ax-kpi-value {
+        font-family: var(--font-family-heading);
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--color-text-primary);
+        line-height: 1.2;
+      }
+
+      .ax-kpi-sub {
+        font-size: 11px;
+        color: var(--color-text-secondary);
+      }
+
+      /* Step 3: Simulator & Table */
+      .preset-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      .slider-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .slider-item {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .slider-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .slider-hint {
+        font-size: 12px;
+        color: var(--color-text-secondary);
+      }
+
+      input[type="range"].ax-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 8px;
+        border-radius: var(--radius-full);
+        background: var(--color-background-muted);
+        outline: none;
+      }
+
+      input[type="range"].ax-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--color-accent);
+        border: 3px solid var(--color-background-surface);
+        box-shadow: var(--shadow-low);
+        cursor: pointer;
+      }
+
+      input[type="range"].ax-slider::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--color-accent);
+        border: 3px solid var(--color-background-surface);
+        box-shadow: var(--shadow-low);
+        cursor: pointer;
+      }
+
+      .gauge-wrap {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 14px;
+        background: var(--color-background-body);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-container);
+        margin-bottom: 16px;
+      }
+
+      .gauge-svg {
+        width: 96px;
+        height: 96px;
+        flex-shrink: 0;
+      }
+
+      .report-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .report-card {
+        padding: 12px 14px;
+        border-radius: var(--radius-element);
+        border: 1px solid var(--color-border);
+        background: var(--color-background-body);
+        font-size: 13px;
+      }
+
+      .report-card h4 {
+        font-size: 13px;
+        margin-bottom: 4px;
+      }
+
+      .mission-list {
+        margin: 12px 0 0;
+        padding-left: 18px;
+        font-size: 13px;
+        color: var(--color-text-primary);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      /* Roster Table */
+      .table-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 24px 0 12px;
+      }
+
+      .table-scroll {
+        overflow-x: auto;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-container);
+        background: var(--color-background-card);
+      }
+
+      .ax-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        min-width: 620px;
+      }
+
+      .ax-table th, .ax-table td {
+        padding: 12px 14px;
+        text-align: left;
+        border-bottom: 1px solid var(--color-border);
+      }
+
+      .ax-table th {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--color-text-secondary);
+        background: var(--color-background-body);
+      }
+
+      .ax-table tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      .ax-table tbody tr:hover {
+        background: var(--color-background-body);
+      }
+
+      /* Step 4: Lesson Roadmap & Ethics */
+      .roadmap-tabs {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .roadmap-tab {
+        text-align: left;
+        padding: 14px;
+        border-radius: var(--radius-element);
+        border: 1px solid var(--color-border-emphasized);
+        background: var(--color-background-card);
+        color: var(--color-text-primary);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        transition: all var(--transition-fast);
+      }
+
+      .roadmap-tab:hover {
+        border-color: var(--color-accent);
+      }
+
+      .roadmap-tab.is-active {
+        background: var(--color-accent);
+        color: var(--color-on-accent);
+        border-color: var(--color-accent);
+      }
+
+      .roadmap-tab.is-active span {
+        color: var(--color-on-accent);
+        opacity: 0.85;
+      }
+
+      .roadmap-tab span {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--color-text-secondary);
+      }
+
+      .roadmap-tab strong {
+        font-size: 14px;
+      }
+
+      .roadmap-detail {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 16px;
+        padding: 18px;
+        border-radius: var(--radius-container);
+        background: var(--color-background-body);
+        border: 1px solid var(--color-border);
+      }
+
+      .prompt-box {
+        background: var(--color-background-surface);
+        border: 1px dashed var(--color-border-emphasized);
+        border-radius: var(--radius-element);
+        padding: 14px;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .ethics-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-top: 20px;
+      }
+
+      .ethics-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: var(--radius-element);
+        border: 1.5px solid var(--color-border-emphasized);
+        background: var(--color-background-card);
+        cursor: pointer;
+        transition: all var(--transition-fast);
+        user-select: none;
+      }
+
+      .ethics-item:hover {
+        border-color: var(--color-accent);
+      }
+
+      .ethics-item.is-checked {
+        background: var(--color-success-muted);
+        border-color: var(--color-success);
+      }
+
+      .ethics-item input {
+        margin-top: 3px;
+        width: 18px;
+        height: 18px;
+        accent-color: var(--color-success);
+        flex-shrink: 0;
+        cursor: pointer;
+      }
+
+      .ethics-item strong {
+        display: block;
+        font-size: 14px;
+        color: var(--color-text-primary);
+        margin-bottom: 2px;
+      }
+
+      .ethics-item span {
+        font-size: 13px;
+        color: var(--color-text-secondary);
+      }
+
+      /* Completion Certificate */
+      .cert-banner {
+        margin-top: 22px;
+        padding: 20px 22px;
+        border-radius: var(--radius-container);
+        border: 2px dashed var(--color-border-emphasized);
+        background: var(--color-background-body);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        transition: all var(--transition-base);
+      }
+
+      .cert-banner.is-unlocked {
+        border-style: solid;
+        border-color: var(--color-success);
+        background: var(--color-success-muted);
+      }
+
+      footer {
+        text-align: center;
+        font-size: 12px;
+        color: var(--color-text-secondary);
+        padding: 8px 0 16px;
+      }
+
+      /* =========================================================
+         Responsive
+         ========================================================= */
+      @media (max-width: 900px) {
+        .two-col, .roadmap-detail {
+          grid-template-columns: 1fr;
+        }
+        .hero-pillars {
+          grid-template-columns: 1fr;
+        }
+        .roadmap-tabs {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 680px) {
+        .ax-surface {
+          padding: 20px 16px;
+          border-radius: var(--radius-container);
+        }
+        .quiz-grid, .ethics-grid, .report-grid {
+          grid-template-columns: 1fr;
+        }
+        .kpi-grid {
+          grid-template-columns: 1fr;
+        }
+        .ax-nav {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ================= TOP BAR (Astryx AppShell) ================= -->
+    <header class="ax-topbar">
+      <div class="ax-topbar-inner">
+        <a href="#top" class="ax-brand">
+          <span class="ax-brand-mark" aria-hidden="true">AI</span>
+          <span>우리 반 체육 데이터 랩</span>
+        </a>
+
+        <nav class="ax-nav" aria-label="수업 단계 이동">
+          <a href="#step1">1. 왜 데이터?</a>
+          <a href="#step2">2. 슈팅 맵</a>
+          <a href="#step3">3. AI 코치</a>
+          <a href="#step4">4. 수업 &amp; 매너</a>
+        </nav>
+
+        <div class="ax-topbar-controls">
+          <span id="navProgressBadge" class="ax-badge ax-badge-info">0 / 4 완료</span>
+          <div class="ax-segmented" role="group" aria-label="Astryx 테마 선택">
+            <button type="button" class="is-active" data-set-theme="neutral">Neutral</button>
+            <button type="button" data-set-theme="butter">Butter</button>
+            <button type="button" data-set-theme="matcha">Matcha</button>
+          </div>
+          <button
+            type="button"
+            id="modeToggleBtn"
+            class="ax-btn-icon"
+            aria-label="다크 모드 전환"
+            title="라이트 / 다크 모드 전환"
+          >
+            🌙
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="page-wrap">
+      <!-- ================= HERO ================= -->
+      <section class="ax-surface">
+        <div class="hero-top">
+          <div class="hero-badges">
+            <span class="ax-badge ax-badge-info">중학교 체육 × AI 융합 수업</span>
+            <span class="ax-badge ax-badge-neutral">종목: 우리 반 3대3 농구 리그전</span>
+            <span class="ax-badge ax-badge-purple">Astryx 디자인 스타일</span>
+          </div>
+          <h1 class="hero-title">우리 반 경기 데이터로 배우는<br />AI 스포츠 데이터 사이언스</h1>
+          <p class="hero-desc">
+            체육 시간에 경기 끝나고 "오늘 누가 제일 잘했지?"를 감으로만 이야기해 본 적 있나요?
+            우리 반 경기 기록(슛 위치, 패스, 리바운드)을 모으고 AI로 분석하면,
+            <strong>우리 팀만의 진짜 강점과 승리 공식</strong>을 찾을 수 있어요!
+          </p>
+        </div>
+
+        <div class="hero-pillars">
+          <div class="pillar-card">
+            <span class="pillar-num">STEP 01 · 수집</span>
+            <h3>눈으로 본 걸 숫자로 적기</h3>
+            <p>어디서 슛을 쐈는지, 패스를 몇 번 했는지 간단히 기록해요.</p>
+          </div>
+          <div class="pillar-card">
+            <span class="pillar-num">STEP 02 · 분석</span>
+            <h3>AI가 숨은 패턴 찾기</h3>
+            <p>사람이 놓치기 쉬운 구역별 성공률과 팀워크 효과를 계산해요.</p>
+          </div>
+          <div class="pillar-card">
+            <span class="pillar-num">STEP 03 · 성장</span>
+            <h3>다음 경기 작전 세우기</h3>
+            <p>누구를 평가하는 게 아니라, 우리 반 모두가 더 잘 뛰는 방법을 찾아요.</p>
+          </div>
+        </div>
+
+        <div class="mission-bar-wrap">
+          <div class="mission-bar-head">
+            <span>오늘의 체험 미션 진행도</span>
+            <div class="mission-pills">
+              <span id="pill1" class="ax-badge ax-badge-neutral">1. 퀴즈</span>
+              <span id="pill2" class="ax-badge ax-badge-neutral">2. 슈팅 맵</span>
+              <span id="pill3" class="ax-badge ax-badge-neutral">3. AI 코치</span>
+              <span id="pill4" class="ax-badge ax-badge-neutral">4. 매너 체크</span>
+            </div>
+          </div>
+          <div class="ax-progress-track">
+            <div id="globalProgressFill" class="ax-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STEP 1: QUIZ ================= -->
+      <section id="step1" class="ax-surface">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="ax-badge ax-badge-info" style="width: fit-content;">STEP 1 · 도입 퀴즈</span>
+            <h2>감 말고 데이터로 보자! 진짜 MVP는 누구?</h2>
+            <p>우리 반 3대3 농구 경기 기록이에요. 아래 두 친구 중 <strong>팀 승리에 더 크게 기여한 선수</strong>를 눌러 보세요.</p>
+          </div>
+          <span id="step1Status" class="ax-badge ax-badge-neutral">미션 대기 중</span>
+        </div>
+
+        <div class="quiz-grid">
+          <button type="button" class="player-choice" data-vote="minsu">
+            <div class="player-head">
+              <div class="player-id">
+                <div class="player-avatar">🏀</div>
+                <div>
+                  <h3 style="font-size: 18px;">민수</h3>
+                  <p style="font-size: 13px;">화려한 개인기 · 득점왕</p>
+                </div>
+              </div>
+              <span class="ax-badge ax-badge-warning">12득점</span>
+            </div>
+            <div class="player-stats-mini">
+              <div class="mini-stat"><span>슛 성공률</span><strong>33% (5/15)</strong></div>
+              <div class="mini-stat"><span>어시스트</span><strong>1회</strong></div>
+              <div class="mini-stat"><span>리바운드</span><strong>2회</strong></div>
+              <div class="mini-stat"><span>실책(턴오버)</span><strong>5회</strong></div>
+            </div>
+          </button>
+
+          <button type="button" class="player-choice" data-vote="jiwoo">
+            <div class="player-head">
+              <div class="player-id">
+                <div class="player-avatar">⚡</div>
+                <div>
+                  <h3 style="font-size: 18px;">지우</h3>
+                  <p style="font-size: 13px;">팀을 살리는 패스 · 수비왕</p>
+                </div>
+              </div>
+              <span class="ax-badge ax-badge-success">6득점</span>
+            </div>
+            <div class="player-stats-mini">
+              <div class="mini-stat"><span>슛 성공률</span><strong>75% (3/4)</strong></div>
+              <div class="mini-stat"><span>어시스트</span><strong>5회</strong></div>
+              <div class="mini-stat"><span>리바운드</span><strong>6회</strong></div>
+              <div class="mini-stat"><span>실책(턴오버)</span><strong>0회</strong></div>
+            </div>
+          </button>
+        </div>
+
+        <div id="quizResult" class="quiz-result">
+          <div class="ax-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <h3 id="quizHeadline" style="font-size: 17px;">AI 데이터 분석 결과</h3>
+              <button type="button" id="toggleFormulaBtn" class="ax-btn ax-btn-secondary ax-btn-sm">
+                🔍 AI 계산 공식 엿보기
+              </button>
+            </div>
+
+            <div class="compare-bars">
+              <div class="bar-row">
+                <div class="bar-label">
+                  <span>민수 (AI 팀 기여도)</span>
+                  <strong>11.4점</strong>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: 46%; background: var(--color-warning);"></div>
+                </div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">
+                  <span>지우 (AI 팀 기여도)</span>
+                  <strong style="color: var(--color-text-success);">24.5점 (MVP!)</strong>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: 96%; background: var(--color-success);"></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="formulaBox" class="formula-box" style="margin-top: 14px;">
+              <strong>AI가 계산한 쉬운 공식:</strong>
+              <code>득점 × 1.0 + 어시스트 × 1.5 + 리바운드 × 1.2 − 실책 × 1.5 + 성공률 보너스</code>
+              <table class="formula-table">
+                <thead>
+                  <tr>
+                    <th>항목</th>
+                    <th>민수</th>
+                    <th>지우</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>득점 (×1.0)</td>
+                    <td>+12.0</td>
+                    <td>+6.0</td>
+                  </tr>
+                  <tr>
+                    <td>어시스트 (×1.5)</td>
+                    <td>+1.5</td>
+                    <td>+7.5</td>
+                  </tr>
+                  <tr>
+                    <td>리바운드 (×1.2)</td>
+                    <td>+2.4</td>
+                    <td>+7.2</td>
+                  </tr>
+                  <tr>
+                    <td>실책 감점 (−1.5)</td>
+                    <td style="color: var(--color-text-error);">−7.5</td>
+                    <td style="color: var(--color-text-success);">0.0</td>
+                  </tr>
+                  <tr>
+                    <td>슛 효율 보너스 (성공률×0.05)</td>
+                    <td>+3.0</td>
+                    <td>+3.8</td>
+                  </tr>
+                  <tr>
+                    <td><strong>합계</strong></td>
+                    <td><strong>11.4점</strong></td>
+                    <td><strong style="color: var(--color-text-success);">24.5점</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="ax-callout ax-callout-info">
+            <span class="ax-callout-icon">💡</span>
+            <div class="ax-callout-body">
+              <strong>왜 데이터가 중요할까요?</strong>
+              눈에 잘 띄는 '득점'만 보면 민수가 최고처럼 보이지만, 슛을 10번 놓치고 공을 5번 뺏겼어요.
+              반면 지우는 패스 5번으로 동료의 10득점을 돕고 실책이 0번이었죠. <strong>데이터를 모으면 팀을 진짜 승리로 이끄는 숨은 공신</strong>이 보입니다!
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STEP 2: SHOT CHART ================= -->
+      <section id="step2" class="ax-surface">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="ax-badge ax-badge-info" style="width: fit-content;">STEP 2 · 데이터 수집 &amp; 시각화</span>
+            <h2>우리 반 슈팅 맵 직접 찍어보기</h2>
+            <p>체육 시간에 태블릿으로 우리 반 선수의 슛 위치를 기록한다고 상상해 보세요. 코트를 클릭하면 AI가 실시간으로 분석해요!</p>
+          </div>
+          <span id="step2Status" class="ax-badge ax-badge-neutral">5개 이상 기록해 보세요</span>
+        </div>
+
+        <div class="two-col">
+          <!-- Left: Interactive SVG Half Court -->
+          <div>
+            <div class="court-toolbar">
+              <div class="ax-segmented" role="group" aria-label="슛 결과 선택">
+                <button type="button" class="is-active" data-shot-mode="make">● 골 성공</button>
+                <button type="button" data-shot-mode="miss">✕ 슛 실패</button>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" id="loadSampleShotsBtn" class="ax-btn ax-btn-primary ax-btn-sm">샘플 경기 넣기</button>
+                <button type="button" id="undoShotBtn" class="ax-btn ax-btn-secondary ax-btn-sm">되돌리기</button>
+                <button type="button" id="clearShotsBtn" class="ax-btn ax-btn-ghost ax-btn-sm">초기화</button>
+              </div>
+            </div>
+
+            <div class="court-frame">
+              <svg
+                id="courtSvg"
+                class="court-svg"
+                viewBox="0 0 400 320"
+                role="img"
+                aria-label="농구 하프코트 슈팅 맵. 클릭해서 슛 위치를 기록할 수 있습니다."
+              >
+                <!-- Zone Heatmap Overlays (geometry matches classifyZone 100%) -->
+                <path
+                  id="zoneThreeHeat"
+                  fill-rule="evenodd"
+                  d="M 12 12 H 388 V 308 H 12 Z M 28 12 V 88 A 178 178 0 0 0 372 88 V 12 Z"
+                  fill="transparent"
+                />
+                <path
+                  id="zoneMidHeat"
+                  fill-rule="evenodd"
+                  d="M 28 12 V 88 A 178 178 0 0 0 372 88 V 12 Z M 136 12 H 264 V 140 H 136 Z"
+                  fill="transparent"
+                />
+                <rect
+                  id="zonePaintHeat"
+                  x="136"
+                  y="12"
+                  width="128"
+                  height="128"
+                  fill="transparent"
+                />
+
+                <!-- Court Lines -->
+                <rect x="12" y="12" width="376" height="296" fill="none" stroke="var(--color-court-line)" stroke-width="2" rx="4" />
+                <!-- Paint Zone -->
+                <rect x="136" y="12" width="128" height="128" fill="none" stroke="var(--color-court-line)" stroke-width="2" />
+                <!-- Free throw arc -->
+                <path d="M 152 140 A 48 48 0 0 0 248 140" fill="none" stroke="var(--color-court-line)" stroke-width="2" />
+                <path d="M 152 140 A 48 48 0 0 1 248 140" fill="none" stroke="var(--color-court-line)" stroke-width="1.5" stroke-dasharray="5 5" />
+                <!-- 3-point arc (center 200,42 r=178 connects cleanly at x=28,372 y=88) -->
+                <path d="M 28 12 L 28 88 A 178 178 0 0 0 372 88 L 372 12" fill="none" stroke="var(--color-court-line)" stroke-width="2" />
+                <!-- Backboard & Rim -->
+                <line x1="174" y1="28" x2="226" y2="28" stroke="var(--color-court-line)" stroke-width="3" stroke-linecap="round" />
+                <circle cx="200" cy="42" r="9" fill="none" stroke="#e06724" stroke-width="2.5" />
+
+                <!-- Zone Labels -->
+                <text x="200" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="var(--color-court-line)" opacity="0.85">골밑 (2점)</text>
+                <text x="200" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="var(--color-court-line)" opacity="0.85">미들 레인지 (2점)</text>
+                <text x="200" y="276" text-anchor="middle" font-size="11" font-weight="700" fill="var(--color-court-line)" opacity="0.85">3점 라인 밖 (3점)</text>
+
+                <!-- Shot markers layer -->
+                <g id="shotMarkers"></g>
+              </svg>
+            </div>
+
+            <div class="court-legend">
+              <div class="legend-items">
+                <span><i class="legend-dot" style="background: var(--color-success);"></i>성공 (●)</span>
+                <span><i class="legend-dot" style="background: var(--color-error);"></i>실패 (✕)</span>
+              </div>
+              <span>코트 위를 클릭해서 슛을 찍어 보세요!</span>
+            </div>
+          </div>
+
+          <!-- Right: Live Analytics -->
+          <div class="ax-card" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="kpi-grid" style="margin-bottom:0;">
+              <div class="ax-kpi">
+                <span class="ax-kpi-label">총 슛 시도</span>
+                <span id="kpiTotalShots" class="ax-kpi-value">0</span>
+                <span class="ax-kpi-sub">기록된 데이터</span>
+              </div>
+              <div class="ax-kpi">
+                <span class="ax-kpi-label">전체 성공률</span>
+                <span id="kpiFgPct" class="ax-kpi-value">0%</span>
+                <span id="kpiMakeMiss" class="ax-kpi-sub">0성공 / 0실패</span>
+              </div>
+              <div class="ax-kpi">
+                <span class="ax-kpi-label">누적 득점</span>
+                <span id="kpiPoints" class="ax-kpi-value">0점</span>
+                <span id="kpiPps" class="ax-kpi-sub">슛당 0.00점</span>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div class="bar-row">
+                <div class="bar-label">
+                  <span>골밑 (페인트 존 · 2점)</span>
+                  <span id="paintStatText">0/0 (0%)</span>
+                </div>
+                <div class="bar-track">
+                  <div id="paintBar" class="bar-fill" style="width:0%; background: var(--color-success);"></div>
+                </div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">
+                  <span>미들 레인지 (2점)</span>
+                  <span id="midStatText">0/0 (0%)</span>
+                </div>
+                <div class="bar-track">
+                  <div id="midBar" class="bar-fill" style="width:0%; background: var(--color-info);"></div>
+                </div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">
+                  <span>3점 라인 밖 (3점)</span>
+                  <span id="threeStatText">0/0 (0%)</span>
+                </div>
+                <div class="bar-track">
+                  <div id="threeBar" class="bar-fill" style="width:0%; background: var(--color-warning);"></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="shotAiCallout" class="ax-callout ax-callout-warning">
+              <span class="ax-callout-icon">🤖</span>
+              <div class="ax-callout-body">
+                <strong>AI 코치의 실시간 분석</strong>
+                <span id="shotAiText">아직 데이터가 부족해요! AI가 정확한 패턴을 찾으려면 최소 5개 이상 슛을 기록하거나 '샘플 경기 넣기'를 눌러 보세요.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STEP 3: AI COACH SIMULATOR & ROSTER ================= -->
+      <section id="step3" class="ax-surface">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="ax-badge ax-badge-info" style="width: fit-content;">STEP 3 · AI 패턴 분석 &amp; 전략 시뮬레이션</span>
+            <h2>AI 코치 분석기: 우리 반 승리 공식 찾기</h2>
+            <p>우리 반 팀의 플레이 스타일을 조절해 보세요. AI가 예상 승률과 다음 체육 시간 연습 미션을 바로 계산해 줘요!</p>
+          </div>
+          <span id="step3Status" class="ax-badge ax-badge-neutral">슬라이더나 표를 조작해 보세요</span>
+        </div>
+
+        <div class="two-col">
+          <!-- Left: Controls -->
+          <div class="ax-card">
+            <div style="margin-bottom:10px; font-size:13px; font-weight:700; color:var(--color-text-secondary);">빠른 팀 스타일 불러오기</div>
+            <div class="preset-row">
+              <button type="button" class="ax-btn ax-btn-secondary ax-btn-sm" data-preset="solo">개인기 돌파형</button>
+              <button type="button" class="ax-btn ax-btn-secondary ax-btn-sm" data-preset="pass">패스 협동형</button>
+              <button type="button" class="ax-btn ax-btn-secondary ax-btn-sm" data-preset="three">3점슛 특화형</button>
+              <button type="button" class="ax-btn ax-btn-secondary ax-btn-sm" data-preset="balanced">밸런스형</button>
+            </div>
+
+            <div class="slider-list">
+              <div class="slider-item">
+                <div class="slider-head">
+                  <label for="slPass">공격당 평균 패스 횟수</label>
+                  <span id="valPass" class="ax-badge ax-badge-info">5회</span>
+                </div>
+                <input id="slPass" class="ax-slider" type="range" min="1" max="10" step="1" value="5" />
+                <span class="slider-hint">패스가 많으면 빈 공간이 생기지만, 너무 과하면 공격 시간이 부족해져요.</span>
+              </div>
+
+              <div class="slider-item">
+                <div class="slider-head">
+                  <label for="slThree">3점슛 시도 비중</label>
+                  <span id="valThree" class="ax-badge ax-badge-info">30%</span>
+                </div>
+                <input id="slThree" class="ax-slider" type="range" min="10" max="80" step="5" value="30" />
+                <span class="slider-hint">들어가면 점수가 크지만, 무리하게 많이 쏘면 성공률이 떨어져요.</span>
+              </div>
+
+              <div class="slider-item">
+                <div class="slider-head">
+                  <label for="slDefense">수비 압박 강도</label>
+                  <span id="valDefense" class="ax-badge ax-badge-info">65%</span>
+                </div>
+                <input id="slDefense" class="ax-slider" type="range" min="20" max="100" step="5" value="65" />
+                <span class="slider-hint">강한 압박은 상대 실책을 유도하지만 체력 소모가 커져요.</span>
+              </div>
+
+              <div class="slider-item">
+                <div class="slider-head">
+                  <label for="slTeam">팀원 고른 참여 (교체·분담)</label>
+                  <span id="valTeam" class="ax-badge ax-badge-info">75%</span>
+                </div>
+                <input id="slTeam" class="ax-slider" type="range" min="20" max="100" step="5" value="75" />
+                <span class="slider-hint">에이스 혼자 뛰지 않고 모두가 역할과 체력을 나누는 정도예요.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: AI Analysis Output -->
+          <div class="ax-card">
+            <div class="gauge-wrap">
+              <svg class="gauge-svg" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="var(--color-background-muted)" stroke-width="10" />
+                <circle
+                  id="winRing"
+                  cx="50"
+                  cy="50"
+                  r="40"
+                  fill="none"
+                  stroke="var(--color-success)"
+                  stroke-width="10"
+                  stroke-linecap="round"
+                  stroke-dasharray="251.3"
+                  stroke-dashoffset="75"
+                  transform="rotate(-90 50 50)"
+                  style="transition: stroke-dashoffset 320ms ease, stroke 240ms ease;"
+                />
+                <text id="winPctText" x="50" y="54" text-anchor="middle" font-size="20" font-weight="800" fill="var(--color-text-primary)">70%</text>
+              </svg>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <span id="teamStyleBadge" class="ax-badge ax-badge-success" style="width:fit-content;">티키타카 협동형</span>
+                <h3 style="font-size: 17px;">AI 예상 승률 &amp; 팀 진단</h3>
+                <p id="teamSummaryLine" style="font-size: 13px;">패스와 체력 분배가 잘 어우러져 안정적인 경기 운영이 가능해요.</p>
+              </div>
+            </div>
+
+            <div class="compare-bars">
+              <div class="bar-row">
+                <div class="bar-label"><span>공격 효율</span><strong id="mOffenseVal">78</strong></div>
+                <div class="bar-track"><div id="mOffenseBar" class="bar-fill" style="width:78%; background: var(--color-info);"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label"><span>팀워크 지수</span><strong id="mTeamworkVal">82</strong></div>
+                <div class="bar-track"><div id="mTeamworkBar" class="bar-fill" style="width:82%; background: var(--color-success);"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label"><span>후반 체력 유지</span><strong id="mStaminaVal">74</strong></div>
+                <div class="bar-track"><div id="mStaminaBar" class="bar-fill" style="width:74%; background: var(--color-warning);"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label"><span>실책 안전도</span><strong id="mSafetyVal">76</strong></div>
+                <div class="bar-track"><div id="mSafetyBar" class="bar-fill" style="width:76%; background: var(--color-accent);"></div></div>
+              </div>
+            </div>
+
+            <div class="report-grid">
+              <div class="report-card">
+                <h4 style="color: var(--color-text-success);">✨ 우리 팀 강점</h4>
+                <p id="aiStrengthText"></p>
+              </div>
+              <div class="report-card">
+                <h4 style="color: var(--color-text-error);">🛠️ 보완할 약점</h4>
+                <p id="aiWeaknessText"></p>
+              </div>
+            </div>
+
+            <div class="ax-callout ax-callout-info" style="margin-top: 12px;">
+              <span class="ax-callout-icon">📋</span>
+              <div class="ax-callout-body">
+                <strong>다음 체육 시간 AI 추천 연습 미션</strong>
+                <ul id="aiMissionList" class="mission-list"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Part B: Class Roster Table -->
+        <div class="table-toolbar">
+          <div>
+            <h3 style="font-size: 18px;">우리 반 리그전 선수 데이터 표</h3>
+            <p style="font-size: 13px;">역할별로 골라 보거나 정렬 기준을 바꿔 보며 데이터 표 읽는 법을 익혀 봐요.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <div class="ax-segmented" role="group" aria-label="역할 필터">
+              <button type="button" class="is-active" data-role-filter="all">전체</button>
+              <button type="button" data-role-filter="득점">득점</button>
+              <button type="button" data-role-filter="패스">패스</button>
+              <button type="button" data-role-filter="수비">수비</button>
+            </div>
+            <div class="ax-segmented" role="group" aria-label="정렬 기준">
+              <button type="button" class="is-active" data-sort-by="impact">AI 기여도순</button>
+              <button type="button" data-sort-by="pts">득점순</button>
+              <button type="button" data-sort-by="fg">성공률순</button>
+              <button type="button" data-sort-by="ast">어시스트순</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="ax-table">
+            <thead>
+              <tr>
+                <th>이름</th>
+                <th>주 역할</th>
+                <th>득점</th>
+                <th>슛 성공률</th>
+                <th>어시스트</th>
+                <th>리바운드</th>
+                <th>실책</th>
+                <th>AI 팀 기여도</th>
+              </tr>
+            </thead>
+            <tbody id="rosterBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= STEP 4: LESSON ROADMAP & ETHICS ================= -->
+      <section id="step4" class="ax-surface">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="ax-badge ax-badge-info" style="width: fit-content;">STEP 4 · 실제 수업 &amp; AI 매너</span>
+            <h2>체육 시간에 이렇게 수업해요 (4차시 로드맵)</h2>
+            <p>각 차시를 눌러 우리 모둠이 무엇을 하고, AI에게 어떻게 질문하는지 확인해 보세요.</p>
+          </div>
+          <span id="step4Status" class="ax-badge ax-badge-neutral">매너 4개를 모두 체크해 보세요</span>
+        </div>
+
+        <div class="roadmap-tabs" role="tablist" aria-label="4차시 수업 로드맵">
+          <button type="button" class="roadmap-tab is-active" data-lesson="0">
+            <span>1차시 · 탐색</span>
+            <strong>기록 기준 정하기</strong>
+          </button>
+          <button type="button" class="roadmap-tab" data-lesson="1">
+            <span>2차시 · 수집</span>
+            <strong>경기 &amp; 역할 기록</strong>
+          </button>
+          <button type="button" class="roadmap-tab" data-lesson="2">
+            <span>3차시 · 분석</span>
+            <strong>AI와 패턴 찾기</strong>
+          </button>
+          <button type="button" class="roadmap-tab" data-lesson="3">
+            <span>4차시 · 실천</span>
+            <strong>새 작전 리턴 매치</strong>
+          </button>
+        </div>
+
+        <div id="roadmapDetail" class="roadmap-detail"></div>
+
+        <div style="margin-top: 26px;">
+          <h3 style="font-size: 18px; margin-bottom: 4px;">중학생을 위한 AI 스포츠 데이터 매너 체크</h3>
+          <p style="font-size: 14px;">데이터를 멋지게 활용하려면 약속이 필요해요. 4가지 약속을 읽고 체크해 주세요!</p>
+
+          <div class="ethics-grid">
+            <label class="ethics-item">
+              <input type="checkbox" class="ethics-check" />
+              <div>
+                <strong>1. 점수가 낮아도 놀리지 않기</strong>
+                <span>데이터는 친구를 줄 세우는 도구가 아니라, 팀이 함께 잘하기 위한 힌트예요.</span>
+              </div>
+            </label>
+            <label class="ethics-item">
+              <input type="checkbox" class="ethics-check" />
+              <div>
+                <strong>2. 숫자로 안 잡히는 노력 기억하기</strong>
+                <span>응원, 수비 자리 잡기, 양보처럼 표에 안 나오는 멋진 플레이도 정말 소중해요.</span>
+              </div>
+            </label>
+            <label class="ethics-item">
+              <input type="checkbox" class="ethics-check" />
+              <div>
+                <strong>3. AI 말을 무조건 믿지 않기</strong>
+                <span>기록이 적거나 잘못 적히면 AI도 틀릴 수 있어요. 우리 눈으로 꼭 다시 확인해요.</span>
+              </div>
+            </label>
+            <label class="ethics-item">
+              <input type="checkbox" class="ethics-check" />
+              <div>
+                <strong>4. 친구 기록·영상 소중히 다루기</strong>
+                <span>경기 영상과 개인 기록은 친구의 동의 없이 SNS나 단톡방에 올리지 않아요.</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Completion Certificate Banner -->
+        <div id="certBanner" class="cert-banner">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <span id="certIcon" style="font-size:32px;">🔒</span>
+            <div>
+              <h3 id="certTitle" style="font-size:17px;">우리 반 주니어 AI 스포츠 데이터 분석가 인증</h3>
+              <p id="certDesc" style="font-size:13px;">위 4가지 미션을 모두 완료하면 인증 배지가 열려요! (현재 0/4 완료)</p>
+            </div>
+          </div>
+          <span id="certBadge" class="ax-badge ax-badge-neutral">도전 진행 중</span>
+        </div>
+      </section>
+
+      <footer>
+        중학교 체육 × AI 데이터 사이언스 수업 체험 웹 · Meta Astryx(v0.7.17) 디자인 토큰 스타일 적용
+      </footer>
+    </main>
+
+    <script>
+      (() => {
+        /* =========================================================
+           1. Theme & Dark Mode Switcher (Astryx Tokens)
+           ========================================================= */
+        const htmlEl = document.documentElement;
+        const themeBtns = document.querySelectorAll("[data-set-theme]");
+        const modeToggleBtn = document.getElementById("modeToggleBtn");
+
+        themeBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const theme = btn.dataset.setTheme;
+            htmlEl.setAttribute("data-astryx-theme", theme);
+            themeBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+          });
+        });
+
+        modeToggleBtn.addEventListener("click", () => {
+          const isDark = htmlEl.getAttribute("data-theme") === "dark";
+          const next = isDark ? "light" : "dark";
+          htmlEl.setAttribute("data-theme", next);
+          modeToggleBtn.textContent = next === "dark" ? "☀️" : "🌙";
+          modeToggleBtn.setAttribute(
+            "aria-label",
+            next === "dark" ? "라이트 모드 전환" : "다크 모드 전환"
+          );
+        });
+
+        /* =========================================================
+           2. Global Mission Tracker (4 Steps)
+           ========================================================= */
+        const missions = { 1: false, 2: false, 3: false, 4: false };
+
+        function completeMission(stepNum) {
+          if (missions[stepNum]) return;
+          missions[stepNum] = true;
+          updateMissionUI();
+        }
+
+        function setMissionState(stepNum, done) {
+          missions[stepNum] = Boolean(done);
+          updateMissionUI();
+        }
+
+        function updateMissionUI() {
+          const doneCount = Object.values(missions).filter(Boolean).length;
+          const pct = (doneCount / 4) * 100;
+
+          document.getElementById("navProgressBadge").textContent = `${doneCount} / 4 완료`;
+          document.getElementById("globalProgressFill").style.width = `${pct}%`;
+
+          const pillLabels = {
+            1: "1. 퀴즈",
+            2: "2. 슈팅 맵",
+            3: "3. AI 코치",
+            4: "4. 매너 체크",
+          };
+
+          for (let i = 1; i <= 4; i++) {
+            const pill = document.getElementById(`pill${i}`);
+            if (missions[i]) {
+              pill.className = "ax-badge ax-badge-success";
+              pill.textContent = `✓ ${pillLabels[i]}`;
+            } else {
+              pill.className = "ax-badge ax-badge-neutral";
+              pill.textContent = pillLabels[i];
+            }
+          }
+
+          const certBanner = document.getElementById("certBanner");
+          const certIcon = document.getElementById("certIcon");
+          const certTitle = document.getElementById("certTitle");
+          const certDesc = document.getElementById("certDesc");
+          const certBadge = document.getElementById("certBadge");
+
+          if (doneCount === 4) {
+            certBanner.classList.add("is-unlocked");
+            certIcon.textContent = "🏆";
+            certTitle.textContent = "축하해요! 우리 반 주니어 AI 스포츠 데이터 분석가 인증 완료!";
+            certDesc.textContent =
+              "데이터 수집, 슈팅 맵 시각화, AI 전략 시뮬레이션, 데이터 매너까지 모두 마스터했어요.";
+            certBadge.className = "ax-badge ax-badge-success";
+            certBadge.textContent = "✓ 인증 배지 획득";
+          } else {
+            certBanner.classList.remove("is-unlocked");
+            certIcon.textContent = "🔒";
+            certTitle.textContent = "우리 반 주니어 AI 스포츠 데이터 분석가 인증";
+            const remaining = [1, 2, 3, 4]
+              .filter((k) => !missions[k])
+              .map((k) => `${k}단계`)
+              .join(", ");
+            certDesc.textContent = `남은 미션(${remaining})을 완료하면 인증 배지가 열려요! (현재 ${doneCount}/4 완료)`;
+            certBadge.className = "ax-badge ax-badge-neutral";
+            certBadge.textContent = "도전 진행 중";
+          }
+        }
+
+        /* =========================================================
+           3. STEP 1: Intro Quiz
+           ========================================================= */
+        const voteBtns = document.querySelectorAll("[data-vote]");
+        const quizResult = document.getElementById("quizResult");
+        const quizHeadline = document.getElementById("quizHeadline");
+        const step1Status = document.getElementById("step1Status");
+        const toggleFormulaBtn = document.getElementById("toggleFormulaBtn");
+        const formulaBox = document.getElementById("formulaBox");
+
+        voteBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const pick = btn.dataset.vote;
+            voteBtns.forEach((b) => b.classList.toggle("is-selected", b === btn));
+            quizResult.classList.add("is-visible");
+
+            if (pick === "jiwoo") {
+              quizHeadline.textContent = "🎯 정확해요! 데이터로 보면 '지우'가 진짜 팀 MVP예요!";
+            } else {
+              quizHeadline.textContent = "😮 반전이에요! 득점은 민수가 많지만, 팀 기여도는 '지우'가 2배 넘게 높아요!";
+            }
+
+            step1Status.className = "ax-badge ax-badge-success";
+            step1Status.textContent = "✓ 퀴즈 완료";
+            completeMission(1);
+          });
+        });
+
+        toggleFormulaBtn.addEventListener("click", () => {
+          const open = formulaBox.classList.toggle("is-open");
+          toggleFormulaBtn.textContent = open ? "🔼 계산 공식 접기" : "🔍 AI 계산 공식 엿보기";
+        });
+
+        /* =========================================================
+           4. STEP 2: Interactive SVG Basketball Shot Chart
+           ========================================================= */
+        const courtSvg = document.getElementById("courtSvg");
+        const shotMarkersEl = document.getElementById("shotMarkers");
+        const zonePaintHeat = document.getElementById("zonePaintHeat");
+        const zoneMidHeat = document.getElementById("zoneMidHeat");
+        const zoneThreeHeat = document.getElementById("zoneThreeHeat");
+        const shotModeBtns = document.querySelectorAll("[data-shot-mode]");
+        const step2Status = document.getElementById("step2Status");
+
+        let shotMode = "make";
+        let shots = [];
+
+        shotModeBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            shotMode = btn.dataset.shotMode;
+            shotModeBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+          });
+        });
+
+        // Matches SVG geometry exactly:
+        // Paint: x in [136, 264], y in [12, 140]
+        // 3PT: x < 28 || x > 372 || (y > 88 && dist((x,y), (200,42)) > 178)
+        function classifyZone(x, y) {
+          if (x >= 136 && x <= 264 && y >= 12 && y <= 140) {
+            return "paint";
+          }
+          const distFromRim = Math.hypot(x - 200, y - 42);
+          if (x < 28 || x > 372 || (y > 88 && distFromRim > 178)) {
+            return "three";
+          }
+          return "mid";
+        }
+
+        function getHeatFill(attempts, pct) {
+          if (attempts === 0) return "transparent";
+          if (pct >= 60) return "rgba(25, 160, 60, 0.24)";
+          if (pct >= 40) return "rgba(235, 175, 20, 0.22)";
+          return "rgba(215, 55, 65, 0.22)";
+        }
+
+        function renderShots() {
+          shotMarkersEl.innerHTML = "";
+
+          const stats = {
+            paint: { make: 0, att: 0, pts: 0 },
+            mid: { make: 0, att: 0, pts: 0 },
+            three: { make: 0, att: 0, pts: 0 },
+          };
+
+          shots.forEach((s) => {
+            const z = stats[s.zone];
+            z.att += 1;
+            if (s.made) {
+              z.make += 1;
+              z.pts += s.zone === "three" ? 3 : 2;
+            }
+
+            if (s.made) {
+              const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+              c.setAttribute("cx", s.x.toFixed(1));
+              c.setAttribute("cy", s.y.toFixed(1));
+              c.setAttribute("r", "6");
+              c.setAttribute("fill", "var(--color-success)");
+              c.setAttribute("stroke", "#ffffff");
+              c.setAttribute("stroke-width", "1.8");
+              shotMarkersEl.appendChild(c);
+            } else {
+              const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+              g.setAttribute("stroke", "var(--color-error)");
+              g.setAttribute("stroke-width", "2.4");
+              g.setAttribute("stroke-linecap", "round");
+              const l1 = document.createElementNS("http://www.w3.org/2000/svg", "line");
+              l1.setAttribute("x1", (s.x - 4.5).toFixed(1));
+              l1.setAttribute("y1", (s.y - 4.5).toFixed(1));
+              l1.setAttribute("x2", (s.x + 4.5).toFixed(1));
+              l1.setAttribute("y2", (s.y + 4.5).toFixed(1));
+              const l2 = document.createElementNS("http://www.w3.org/2000/svg", "line");
+              l2.setAttribute("x1", (s.x + 4.5).toFixed(1));
+              l2.setAttribute("y1", (s.y - 4.5).toFixed(1));
+              l2.setAttribute("x2", (s.x - 4.5).toFixed(1));
+              l2.setAttribute("y2", (s.y + 4.5).toFixed(1));
+              g.appendChild(l1);
+              g.appendChild(l2);
+              shotMarkersEl.appendChild(g);
+            }
+          });
+
+          const totalAtt = shots.length;
+          const totalMake = stats.paint.make + stats.mid.make + stats.three.make;
+          const totalPts = stats.paint.pts + stats.mid.pts + stats.three.pts;
+          const fgPct = totalAtt ? Math.round((totalMake / totalAtt) * 100) : 0;
+          const pps = totalAtt ? (totalPts / totalAtt).toFixed(2) : "0.00";
+
+          document.getElementById("kpiTotalShots").textContent = `${totalAtt}`;
+          document.getElementById("kpiFgPct").textContent = `${fgPct}%`;
+          document.getElementById("kpiMakeMiss").textContent = `${totalMake}성공 / ${totalAtt - totalMake}실패`;
+          document.getElementById("kpiPoints").textContent = `${totalPts}점`;
+          document.getElementById("kpiPps").textContent = `슛당 ${pps}점`;
+
+          const paintPct = stats.paint.att ? Math.round((stats.paint.make / stats.paint.att) * 100) : 0;
+          const midPct = stats.mid.att ? Math.round((stats.mid.make / stats.mid.att) * 100) : 0;
+          const threePct = stats.three.att ? Math.round((stats.three.make / stats.three.att) * 100) : 0;
+
+          document.getElementById("paintStatText").textContent = `${stats.paint.make}/${stats.paint.att} (${paintPct}%)`;
+          document.getElementById("midStatText").textContent = `${stats.mid.make}/${stats.mid.att} (${midPct}%)`;
+          document.getElementById("threeStatText").textContent = `${stats.three.make}/${stats.three.att} (${threePct}%)`;
+
+          document.getElementById("paintBar").style.width = `${paintPct}%`;
+          document.getElementById("midBar").style.width = `${midPct}%`;
+          document.getElementById("threeBar").style.width = `${threePct}%`;
+
+          zonePaintHeat.setAttribute("fill", getHeatFill(stats.paint.att, paintPct));
+          zoneMidHeat.setAttribute("fill", getHeatFill(stats.mid.att, midPct));
+          zoneThreeHeat.setAttribute("fill", getHeatFill(stats.three.att, threePct));
+
+          const callout = document.getElementById("shotAiCallout");
+          const aiText = document.getElementById("shotAiText");
+
+          if (totalAtt < 5) {
+            callout.className = "ax-callout ax-callout-warning";
+            aiText.textContent = `지금 ${totalAtt}개 기록했어요. AI가 정확한 패턴을 찾으려면 데이터가 최소 5개 이상 필요해요! (${5 - totalAtt}개 더 찍어 보세요)`;
+            step2Status.className = "ax-badge ax-badge-neutral";
+            step2Status.textContent = `${totalAtt} / 5개 기록됨`;
+            setMissionState(2, false);
+          } else {
+            callout.className = "ax-callout ax-callout-success";
+            step2Status.className = "ax-badge ax-badge-success";
+            step2Status.textContent = `✓ 슈팅 맵 완료 (${totalAtt}개)`;
+            completeMission(2);
+
+            const zoneList = [
+              { name: "골밑", att: stats.paint.att, pct: paintPct, pps: stats.paint.att ? stats.paint.pts / stats.paint.att : 0 },
+              { name: "미들 레인지", att: stats.mid.att, pct: midPct, pps: stats.mid.att ? stats.mid.pts / stats.mid.att : 0 },
+              { name: "3점 라인 밖", att: stats.three.att, pct: threePct, pps: stats.three.att ? stats.three.pts / stats.three.att : 0 },
+            ].filter((z) => z.att > 0);
+
+            const best = [...zoneList].sort((a, b) => b.pps - a.pps)[0];
+            const worst = [...zoneList].sort((a, b) => a.pps - b.pps)[0];
+
+            if (zoneList.length === 1) {
+              aiText.textContent = `모든 슛이 '${best.name}'에 집중되어 있어요(성공률 ${best.pct}%). 상대 수비가 몰릴 수 있으니 다른 구역에서도 슛을 섞어 보면 좋아요!`;
+            } else if (stats.three.att >= 4 && threePct <= 30) {
+              aiText.textContent = `3점슛 시도가 ${stats.three.att}번으로 많지만 성공률이 ${threePct}%로 낮아요. 효율이 가장 좋은 '${best.name}'(슛당 ${best.pps.toFixed(2)}점)을 먼저 노리고, 패스로 확실한 찬스에만 3점슛을 쏴 보세요!`;
+            } else if (best.name === "골밑" && paintPct >= 60) {
+              aiText.textContent = `골밑 성공률이 ${paintPct}%로 아주 강력해요! 패스로 골밑 돌파 찬스를 만들면 점수가 빠르게 올라가요. 반면 '${worst.name}'(${worst.pct}%)은 연습이 조금 더 필요해 보여요.`;
+            } else {
+              aiText.textContent = `현재 가장 효율이 좋은 구역은 '${best.name}'(성공률 ${best.pct}%, 슛당 ${best.pps.toFixed(2)}점)이에요! 다음 경기에서는 '${best.name}' 찬스를 늘리고, '${worst.name}'(${worst.pct}%)은 무리한 슛을 줄여 보세요.`;
+            }
+          }
+        }
+
+        courtSvg.addEventListener("click", (e) => {
+          const rect = courtSvg.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / rect.width) * 400;
+          const y = ((e.clientY - rect.top) / rect.height) * 320;
+          if (x < 12 || x > 388 || y < 12 || y > 308) return;
+          shots.push({ x, y, made: shotMode === "make", zone: classifyZone(x, y) });
+          renderShots();
+        });
+
+        document.getElementById("loadSampleShotsBtn").addEventListener("click", () => {
+          const sample = [
+            { x: 185, y: 65, made: true },
+            { x: 215, y: 58, made: true },
+            { x: 196, y: 92, made: true },
+            { x: 168, y: 84, made: true },
+            { x: 228, y: 112, made: false },
+            { x: 100, y: 132, made: true },
+            { x: 298, y: 146, made: false },
+            { x: 204, y: 174, made: true },
+            { x: 142, y: 185, made: false },
+            { x: 46, y: 205, made: false },
+            { x: 200, y: 248, made: true },
+            { x: 342, y: 215, made: false },
+            { x: 120, y: 256, made: false },
+            { x: 380, y: 54, made: false },
+          ];
+          shots = sample.map((s) => ({ ...s, zone: classifyZone(s.x, s.y) }));
+          renderShots();
+        });
+
+        document.getElementById("undoShotBtn").addEventListener("click", () => {
+          shots.pop();
+          renderShots();
+        });
+
+        document.getElementById("clearShotsBtn").addEventListener("click", () => {
+          shots = [];
+          renderShots();
+        });
+
+        renderShots();
+
+        /* =========================================================
+           5. STEP 3: AI Strategy Simulator & Class Roster Table
+           ========================================================= */
+        const slPass = document.getElementById("slPass");
+        const slThree = document.getElementById("slThree");
+        const slDefense = document.getElementById("slDefense");
+        const slTeam = document.getElementById("slTeam");
+        const step3Status = document.getElementById("step3Status");
+
+        const presets = {
+          solo: { pass: 2, three: 25, defense: 55, team: 30 },
+          pass: { pass: 7, three: 30, defense: 65, team: 90 },
+          three: { pass: 4, three: 70, defense: 50, team: 60 },
+          balanced: { pass: 5, three: 35, defense: 70, team: 80 },
+        };
+
+        function clamp(v, min, max) {
+          return Math.max(min, Math.min(max, Math.round(v)));
+        }
+
+        function evaluateStrategy(pass, three, defense, team) {
+          // 1. Offense efficiency: optimal pass around 5-7, optimal 3PT around 25-40%
+          const passBonus = 100 - Math.abs(pass - 6) * 8.5;
+          const threePenalty = three > 45 ? (three - 45) * 1.15 : three < 20 ? (20 - three) * 0.6 : 0;
+          const offense = clamp(passBonus * 0.65 + (85 - threePenalty) * 0.35, 25, 98);
+
+          // 2. Teamwork: pass + even participation
+          const teamwork = clamp(pass * 5.8 + team * 0.48, 20, 99);
+
+          // 3. Stamina: high defense drains stamina, high team participation recovers it
+          const stamina = clamp(102 - defense * 0.62 + team * 0.36, 18, 98);
+
+          // 4. Turnover safety: very low pass (hero ball) or very high pass (overpassing) + fatigue hurts safety
+          const overPassPenalty = pass > 8 ? (pass - 8) * 9 : pass < 3 ? (3 - pass) * 11 : 0;
+          const fatiguePenalty = stamina < 55 ? (55 - stamina) * 0.55 : 0;
+          const safety = clamp(88 - overPassPenalty - fatiguePenalty - (three > 60 ? 8 : 0), 22, 96);
+
+          // Win probability
+          const winPct = clamp(offense * 0.32 + teamwork * 0.28 + stamina * 0.2 + safety * 0.2, 22, 94);
+
+          // Team style classification
+          let style = "밸런스 전략형";
+          let styleTone = "ax-badge-info";
+          if (defense >= 80 && team <= 45) {
+            style = "체력 고갈 주의형";
+            styleTone = "ax-badge-error";
+          } else if (pass >= 6 && team >= 75) {
+            style = "티키타카 협동형";
+            styleTone = "ax-badge-success";
+          } else if (three >= 55) {
+            style = "한 방 3점 승부형";
+            styleTone = "ax-badge-warning";
+          } else if (pass <= 3 && team <= 45) {
+            style = "에이스 개인기 의존형";
+            styleTone = "ax-badge-warning";
+          }
+
+          // Dynamic strength / weakness / missions
+          const metrics = [
+            { key: "공격 효율", val: offense },
+            { key: "팀워크", val: teamwork },
+            { key: "후반 체력", val: stamina },
+            { key: "실책 안전도", val: safety },
+          ];
+          const topM = [...metrics].sort((a, b) => b.val - a.val)[0];
+          const lowM = [...metrics].sort((a, b) => a.val - b.val)[0];
+
+          const strengthMap = {
+            "공격 효율": "좋은 슛 찬스를 잘 골라 높은 득점 효율을 기대할 수 있어요.",
+            "팀워크": "공이 여러 친구에게 고르게 돌아가 상대 수비가 막기 아주 어려워요.",
+            "후반 체력": "체력을 잘 나눠 써서 경기 막판 2분에도 집중력이 떨어지지 않아요.",
+            "실책 안전도": "공을 안전하게 지켜 상대에게 쉬운 역습 점수를 주지 않아요.",
+          };
+
+          const weaknessMap = {
+            "공격 효율": "무리한 슛 비중이 높거나 패스 연결이 부족해 득점이 들쭉날쭉할 수 있어요.",
+            "팀워크": "소수에게 공이 몰려 다른 친구들이 소외되고 수비에 막히기 쉬워요.",
+            "후반 체력": "압박 수비에 비해 교체가 부족해 후반에 발이 무거워지고 실수가 늘어요.",
+            "실책 안전도": "피로하거나 무리한 돌파·패스가 많아 공을 뺏길 위험이 높아요.",
+          };
+
+          const missionsOut = [];
+          if (pass <= 3) {
+            missionsOut.push("공격할 때 슛 전 '최소 3번 패스하기' 규칙으로 미니게임 연습하기");
+          } else if (pass >= 9) {
+            missionsOut.push("패스만 돌리지 말고 빈 찬스가 나면 바로 슛 쏘는 결단력 연습하기");
+          } else {
+            missionsOut.push("패스 후 빈 공간으로 뛰어 들어가는 '패스 앤 컷' 5분 워밍업하기");
+          }
+
+          if (stamina < 60) {
+            missionsOut.push("3분마다 교체 타이밍을 정해 모든 팀원이 체력을 나눠 쓰기");
+          } else if (three >= 55) {
+            missionsOut.push("3점슛 비중을 35% 안팎으로 낮추고 골밑 레이업 찬스 먼저 노리기");
+          } else {
+            missionsOut.push("수비 리바운드 잡은 뒤 5초 안에 빠르게 패스 연결하는 속공 연습하기");
+          }
+
+          const summary =
+            winPct >= 75
+              ? "아주 탄탄한 승리 공식이에요! 협동과 효율이 모두 높습니다."
+              : winPct >= 58
+              ? "균형이 괜찮은 편이에요. 약점 한 가지만 보완하면 승률이 확 올라가요."
+              : "지금 전략은 위험 요소가 커요. 아래 AI 약점 진단을 보고 슬라이더를 조정해 보세요!";
+
+          return {
+            offense,
+            teamwork,
+            stamina,
+            safety,
+            winPct,
+            style,
+            styleTone,
+            summary,
+            strength: strengthMap[topM.key],
+            weakness: weaknessMap[lowM.key],
+            missionsOut,
+          };
+        }
+
+        function updateSimulator(markDone = false) {
+          const pass = Number(slPass.value);
+          const three = Number(slThree.value);
+          const defense = Number(slDefense.value);
+          const team = Number(slTeam.value);
+
+          document.getElementById("valPass").textContent = `${pass}회`;
+          document.getElementById("valThree").textContent = `${three}%`;
+          document.getElementById("valDefense").textContent = `${defense}%`;
+          document.getElementById("valTeam").textContent = `${team}%`;
+
+          const res = evaluateStrategy(pass, three, defense, team);
+
+          const circumference = 251.3;
+          const offset = circumference * (1 - res.winPct / 100);
+          const winRing = document.getElementById("winRing");
+          winRing.setAttribute("stroke-dashoffset", offset.toFixed(1));
+          winRing.setAttribute(
+            "stroke",
+            res.winPct >= 70
+              ? "var(--color-success)"
+              : res.winPct >= 55
+              ? "var(--color-info)"
+              : "var(--color-error)"
+          );
+
+          document.getElementById("winPctText").textContent = `${res.winPct}%`;
+          const badge = document.getElementById("teamStyleBadge");
+          badge.className = `ax-badge ${res.styleTone}`;
+          badge.textContent = res.style;
+          document.getElementById("teamSummaryLine").textContent = res.summary;
+
+          document.getElementById("mOffenseVal").textContent = res.offense;
+          document.getElementById("mOffenseBar").style.width = `${res.offense}%`;
+          document.getElementById("mTeamworkVal").textContent = res.teamwork;
+          document.getElementById("mTeamworkBar").style.width = `${res.teamwork}%`;
+          document.getElementById("mStaminaVal").textContent = res.stamina;
+          document.getElementById("mStaminaBar").style.width = `${res.stamina}%`;
+          document.getElementById("mSafetyVal").textContent = res.safety;
+          document.getElementById("mSafetyBar").style.width = `${res.safety}%`;
+
+          document.getElementById("aiStrengthText").textContent = res.strength;
+          document.getElementById("aiWeaknessText").textContent = res.weakness;
+
+          const listEl = document.getElementById("aiMissionList");
+          listEl.innerHTML = res.missionsOut.map((m) => `<li>${m}</li>`).join("");
+
+          if (markDone) {
+            step3Status.className = "ax-badge ax-badge-success";
+            step3Status.textContent = "✓ AI 분석 체험 완료";
+            completeMission(3);
+          }
+        }
+
+        [slPass, slThree, slDefense, slTeam].forEach((sl) => {
+          sl.addEventListener("input", () => updateSimulator(true));
+        });
+
+        document.querySelectorAll("[data-preset]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const p = presets[btn.dataset.preset];
+            slPass.value = p.pass;
+            slThree.value = p.three;
+            slDefense.value = p.defense;
+            slTeam.value = p.team;
+            updateSimulator(true);
+          });
+        });
+
+        updateSimulator(false);
+
+        // Class Roster Table
+        const rosterData = [
+          { name: "지우", role: "패스", pts: 6, fg: 75, ast: 5, reb: 6, tov: 0, impact: 24.5 },
+          { name: "서연", role: "득점", pts: 10, fg: 62, ast: 3, reb: 4, tov: 1, impact: 20.9 },
+          { name: "도윤", role: "수비", pts: 4, fg: 50, ast: 3, reb: 9, tov: 1, impact: 20.3 },
+          { name: "하은", role: "패스", pts: 7, fg: 58, ast: 6, reb: 3, tov: 2, impact: 19.5 },
+          { name: "시우", role: "수비", pts: 5, fg: 55, ast: 2, reb: 7, tov: 1, impact: 17.7 },
+          { name: "민수", role: "득점", pts: 12, fg: 33, ast: 1, reb: 2, tov: 5, impact: 11.4 },
+        ];
+
+        let activeRole = "all";
+        let activeSort = "impact";
+
+        function renderRoster() {
+          const filtered = rosterData
+            .filter((p) => activeRole === "all" || p.role === activeRole)
+            .sort((a, b) => b[activeSort] - a[activeSort]);
+
+          const roleBadgeClass = {
+            득점: "ax-badge-warning",
+            패스: "ax-badge-info",
+            수비: "ax-badge-success",
+          };
+
+          const tbody = document.getElementById("rosterBody");
+          tbody.innerHTML = filtered
+            .map(
+              (p, idx) => `
+              <tr>
+                <td><strong>${idx === 0 ? "⭐ " : ""}${p.name}</strong></td>
+                <td><span class="ax-badge ${roleBadgeClass[p.role]}">${p.role}</span></td>
+                <td>${p.pts}점</td>
+                <td>${p.fg}%</td>
+                <td>${p.ast}회</td>
+                <td>${p.reb}회</td>
+                <td>${p.tov}회</td>
+                <td><strong>${p.impact.toFixed(1)}점</strong></td>
+              </tr>
+            `
+            )
+            .join("");
+        }
+
+        document.querySelectorAll("[data-role-filter]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeRole = btn.dataset.roleFilter;
+            document
+              .querySelectorAll("[data-role-filter]")
+              .forEach((b) => b.classList.toggle("is-active", b === btn));
+            renderRoster();
+            step3Status.className = "ax-badge ax-badge-success";
+            step3Status.textContent = "✓ AI 분석 체험 완료";
+            completeMission(3);
+          });
+        });
+
+        document.querySelectorAll("[data-sort-by]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeSort = btn.dataset.sortBy;
+            document
+              .querySelectorAll("[data-sort-by]")
+              .forEach((b) => b.classList.toggle("is-active", b === btn));
+            renderRoster();
+            step3Status.className = "ax-badge ax-badge-success";
+            step3Status.textContent = "✓ AI 분석 체험 완료";
+            completeMission(3);
+          });
+        });
+
+        renderRoster();
+
+        /* =========================================================
+           6. STEP 4: 4-Lesson Roadmap & Ethics Checklist
+           ========================================================= */
+        const lessons = [
+          {
+            title: "1차시: 우리 반만의 기록 기준 정하기",
+            goal: "득점 말고도 팀에 도움이 되는 행동(패스, 리바운드, 응원, 수비 허슬)을 모둠별로 정해 기록표를 만들어요.",
+            roles: "모둠 전체 토의 · 기록 항목 4~5개 선정",
+            prompt:
+              "“우리 반 3대3 농구에서 운동을 처음 해보는 친구도 기여도를 인정받을 수 있는 기록 항목 5가지를 추천해 줘.”",
+          },
+          {
+            title: "2차시: 리그전 경기 & 역할 돌아가며 기록하기",
+            goal: "경기하는 팀과 쉬는 팀이 번갈아 가며 태블릿/종이로 슈팅 위치와 패스 횟수를 기록해요.",
+            roles: "선수(3명) · 슈팅 기록원(1명) · 패스/리바운드 기록원(1명)",
+            prompt:
+              "“우리 모둠이 5분 경기 동안 빠르고 정확하게 슛 위치와 패스를 기록할 수 있는 초간단 기호(○, ×, P 등)를 만들어 줘.”",
+          },
+          {
+            title: "3차시: AI와 함께 우리 팀 패턴 분석하기",
+            goal: "모은 데이터를 표와 그래프로 정리하고, AI에게 팀의 강점과 보완할 연습 방법을 물어봐요.",
+            roles: "데이터 정리 담당 · AI 질문 담당 · 작전 보드 발표자",
+            prompt:
+              "“우리 팀 골밑 성공률은 68%, 3점슛은 20%, 패스는 공격당 2회야. 중학생 수준에서 바로 연습할 수 있는 작전 2가지를 알려줘.”",
+          },
+          {
+            title: "4차시: 새 작전으로 리턴 매치 & 성장 비교하기",
+            goal: "AI와 함께 세운 작전을 실제 경기에 적용해 보고, 2차시 기록과 비교해 우리 팀이 얼마나 성장했는지 확인해요.",
+            roles: "전원 경기 참여 · 전후 데이터 비교 리포트 작성",
+            prompt:
+              "“지난 경기보다 패스가 2회에서 5회로 늘고 실책이 5회에서 2회로 줄었어. 우리 팀의 성장을 칭찬하는 한 줄 리포트를 써 줘.”",
+          },
+        ];
+
+        const roadmapDetail = document.getElementById("roadmapDetail");
+        const lessonTabs = document.querySelectorAll("[data-lesson]");
+
+        function renderLesson(idx) {
+          const item = lessons[idx];
+          roadmapDetail.innerHTML = `
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <h3 style="font-size:17px;">${item.title}</h3>
+              <p style="font-size:14px;">${item.goal}</p>
+              <div style="margin-top:4px;">
+                <span class="ax-badge ax-badge-purple">역할 분담: ${item.roles}</span>
+              </div>
+            </div>
+            <div class="prompt-box">
+              <div style="font-size:12px; font-weight:700; color:var(--color-text-info); margin-bottom:6px;">
+                💬 수업 시간에 AI에게 이렇게 물어봐요!
+              </div>
+              <div style="color:var(--color-text-primary);">${item.prompt}</div>
+            </div>
+          `;
+        }
+
+        lessonTabs.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            const idx = Number(tab.dataset.lesson);
+            lessonTabs.forEach((t) => t.classList.toggle("is-active", t === tab));
+            renderLesson(idx);
+          });
+        });
+
+        renderLesson(0);
+
+        // Ethics checklist
+        const ethicsChecks = document.querySelectorAll(".ethics-check");
+        const step4Status = document.getElementById("step4Status");
+
+        ethicsChecks.forEach((chk) => {
+          chk.addEventListener("change", () => {
+            chk.closest(".ethics-item").classList.toggle("is-checked", chk.checked);
+            const checkedCount = Array.from(ethicsChecks).filter((c) => c.checked).length;
+            if (checkedCount === ethicsChecks.length) {
+              step4Status.className = "ax-badge ax-badge-success";
+              step4Status.textContent = "✓ AI 매너 약속 완료";
+              completeMission(4);
+            } else {
+              step4Status.className = "ax-badge ax-badge-neutral";
+              step4Status.textContent = `매너 ${checkedCount} / ${ethicsChecks.length} 체크됨`;
+              setMissionState(4, false);
+            }
+          });
+        });
+
+        updateMissionUI();
+      })();
+    </script>
+  </body>
+</html>
